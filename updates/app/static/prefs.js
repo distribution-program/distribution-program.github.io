@@ -32,13 +32,21 @@ function canonicalCols(allCols) {
   return mine.concat(base.filter(c => !mine.includes(c)));
 }
 function canonicalColsDefault(allCols) { return DETAIL_COLS.filter(c => allCols.includes(c)).concat(allCols.filter(c => !DETAIL_COLS.includes(c))); }
-function visibleColIdx(allCols) {
-  const names = PREFS.cols === null ? DETAIL_COLS : PREFS.cols;
+function viewColNames(key) {
+  // Per-button column choice (Settings > Columns per button). View-only: no data, import or new-invoice change.
+  const vc = PREFS.viewCols;
+  if (key && vc && Array.isArray(vc[key])) return vc[key];
+  return null;
+}
+function visibleColIdx(allCols, key) {
+  if (key === undefined) key = (typeof S !== "undefined" && S && S.cur) ? S.cur : "";
+  const names = viewColNames(key) || (PREFS.cols === null ? DETAIL_COLS : PREFS.cols);
   return canonicalCols(allCols).filter(c => names.includes(c)).map(c => allCols.indexOf(c));
 }
 
 /* ---------------- UI language ---------------- */
 const DICT = {
+  "Columns per button": "الأعمدة لكل زرار", "Choose columns for each button": "اختار الأعمدة لكل زرار", "Button": "الزرار", "Use the general columns for this button": "استخدم الأعمدة العامة للزرار ده", "All invoices (search)": "كل الفواتير (بحث)", "Only the selected columns show when you open this button. Other buttons keep their own choice. Nothing is deleted: import, new invoice, search, reports and exports still use every column.": "الأعمدة المختارة بس هي اللي بتظهر لما تفتح الزرار ده. باقي الزراير ليها اختيارها. مفيش حاجة بتتمسح: الاستيراد والفاتورة الجديدة والبحث والتقارير والتصدير بتستخدم كل الأعمدة.", "This button uses the general columns": "الزرار ده بيستخدم الأعمدة العامة",
   "Last full import result": "نتيجة آخر استيراد كامل", "Import diagnostics": "تشخيص الاستيراد",
   "Full import result": "نتيجة الاستيراد الكامل", "Importing full data": "جارٍ استيراد البيانات كاملة",
   "Last 5 days (undated included)": "آخر 5 أيام (تشمل غير المؤرخة)",

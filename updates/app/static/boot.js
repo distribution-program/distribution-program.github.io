@@ -565,6 +565,51 @@ function columnsPicker(showOrder, order) {
   save.onclick = () => { PREFS.cols = showOrder.filter(n => sel.has(n)); PREFS.order = showOrder.slice(); savePrefs(); refreshCurrent(); close(); };
 }
 
+function perViewColumns() {
+  const views = [["details", T("All invoices (search)")]].concat(S.statuses.map(x => ["s:" + x, T(x)]));
+  const work = Object.assign({}, PREFS.viewCols || {});
+  const all = canonicalCols(S.cols);
+  let cur = S.cur && views.some(v => v[0] === S.cur) ? S.cur : views[0][0];
+  const c = el("div");
+  c.appendChild(el("h2", null, T("Columns per button")));
+  c.appendChild(el("div", "hint", T("Only the selected columns show when you open this button. Other buttons keep their own choice. Nothing is deleted: import, new invoice, search, reports and exports still use every column.")));
+  const sel = el("select", "in"); sel.id = "pvSel"; sel.style.margin = "8px 0";
+  views.forEach(([k, n]) => { const o = el("option", null, n); o.value = k; sel.appendChild(o); });
+  sel.value = cur;
+  c.appendChild(sel);
+  const note = el("div", "hint"); note.id = "pvNote";
+  const bar = el("div", "toolbar"); bar.style.margin = "6px 0";
+  const bAll = el("button", "btn", T("Select all")), bNone = el("button", "btn", T("Clear all")), bGen = el("button", "btn", T("Use the general columns for this button"));
+  [bAll, bNone, bGen, note].forEach(x => bar.appendChild(x)); note.style.marginInlineStart = "auto";
+  c.appendChild(bar);
+  const grid = el("div"); grid.id = "pvGrid"; grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 12px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px";
+  c.appendChild(grid);
+  const general = () => (PREFS.cols === null ? DETAIL_COLS : PREFS.cols);
+  const names = k => Array.isArray(work[k]) ? work[k] : general().filter(x => S.cols.includes(x));
+  const paint = () => {
+    grid.innerHTML = "";
+    const on = new Set(names(cur));
+    note.textContent = Array.isArray(work[cur]) ? on.size + " / " + all.length : T("This button uses the general columns");
+    all.forEach(n => {
+      const lab = el("label"); lab.style.cssText = "display:flex;align-items:center;gap:6px;padding:2px 0";
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = on.has(n);
+      cb.onchange = () => { const cs = new Set(names(cur)); cb.checked ? cs.add(n) : cs.delete(n); work[cur] = all.filter(x => cs.has(x)); paint(); };
+      lab.append(cb, el("span", null, T(n))); grid.appendChild(lab);
+    });
+  };
+  sel.onchange = () => { cur = sel.value; paint(); };
+  bAll.onclick = () => { work[cur] = all.slice(); paint(); };
+  bNone.onclick = () => { work[cur] = []; paint(); };
+  bGen.onclick = () => { delete work[cur]; paint(); };
+  paint();
+  const row = el("div", "mrow");
+  const save = el("button", "btn accent", T("Save")), cancel = el("button", "btn", T("Cancel"));
+  row.appendChild(cancel); row.appendChild(save); c.appendChild(row);
+  const { close } = modal(c, "820px");
+  cancel.onclick = close;
+  save.onclick = () => { PREFS.viewCols = work; savePrefs(); refreshCurrent(); close(); };
+}
+
 function settingsModal() {
   const c = el("div");
   c.appendChild(el("h2", null, "Settings"));
@@ -658,8 +703,11 @@ function settingsModal() {
   const colBtn = el("button", "btn accent", T("Choose table columns") + "  (" + order.length + " / " + showOrder.length + ")");
   colBtn.onclick = () => columnsPicker(showOrder, order);
   c.appendChild(colBtn);
+  const pvb = el("button", "btn accent", T("Choose columns for each button"));
+  pvb.id = "pvBtn"; pvb.style.marginInlineStart = "10px"; pvb.onclick = () => { close(); perViewColumns(); };
+  c.appendChild(pvb);
   const rst = el("button", "btn", T("Restore default view"));
-  rst.onclick = () => { PREFS.cols = null; PREFS.order = null; savePrefs(); refreshCurrent(); close(); settingsModal(); };
+  rst.onclick = () => { PREFS.cols = null; PREFS.order = null; PREFS.viewCols = null; savePrefs(); refreshCurrent(); close(); settingsModal(); };
   rst.style.marginTop = "6px"; rst.style.marginInlineStart = "10px"; c.appendChild(rst);
   sec("Import diagnostics", [["Last full import result", () => { close(); lastFullImport(); }],
     ["Last warehouse import result", () => { close(); showImportReceipt("wh", "Last warehouse import result"); }],

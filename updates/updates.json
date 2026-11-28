@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "v8.203.41",
- "notes": "Version is a searchable list (V1 to V10). Tab/Enter order fixed in all forms. Drag columns in Settings. Right-click menu on tables. QR code for the Android app in Settings.",
+ "version": "v8.213.42",
+ "notes": "Choose which columns show inside each button (Settings > Choose columns for each button). View-only. Plus v8.203.41 changes.",
  "files": {
   "app/access_control.py": {
    "sha256": "a2d21ffde045f2ea539d8d36887612adbc6afa912f3e8a938da1e4d73754517d",
@@ -20,7 +20,7 @@
    "size": 2503
   },
   "app/core.py": {
-   "sha256": "03f13a225c5a1570abfba0c54a28c7ba33495ddc9fe234aa77d9c75dd5532dc8",
+   "sha256": "a268f1a22d74645b967cbcaf31143c4793971e237bb08477b53b250b5ea96d3e",
    "size": 58913
   },
   "app/customer.py": {
@@ -112,8 +112,8 @@
    "size": 24538
   },
   "app/static/boot.js": {
-   "sha256": "be8b0105ef2503d8cfb9c5881940ab73b206ff7da679c7a917ceb7ee4d269b4d",
-   "size": 57346
+   "sha256": "2117ceca3e4ceff852f259e658d51cdac06ae6b43d4396fb63d919cfa3a8c16f",
+   "size": 60510
   },
   "app/static/c1.js": {
    "sha256": "31f06c79970f1c9a7cdd3b7cf657db70d367cfe5d32a198ff13014d9cb91dc0f",
@@ -160,8 +160,8 @@
    "size": 9864
   },
   "app/static/prefs.js": {
-   "sha256": "525c63efb2072500524b855e0fa606f129c8b10c473fb73406bbf31b3481e1df",
-   "size": 13308
+   "sha256": "577e9f73ce1871b1965c64dd35968fe5b849e249b198d58f0285ee45a350aae2",
+   "size": 14612
   },
   "app/static/qrcode.js": {
    "sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
