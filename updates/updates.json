@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "v8.213.42",
- "notes": "Choose which columns show inside each button (Settings > Choose columns for each button). View-only. Plus v8.203.41 changes.",
+ "version": "v8.223.43",
+ "notes": "Version bump to match Android 1.5.9 (new modern look). No other Windows change. Plus v8.213.42 changes.",
  "files": {
   "app/access_control.py": {
    "sha256": "a2d21ffde045f2ea539d8d36887612adbc6afa912f3e8a938da1e4d73754517d",
@@ -20,7 +20,7 @@
    "size": 2503
   },
   "app/core.py": {
-   "sha256": "a268f1a22d74645b967cbcaf31143c4793971e237bb08477b53b250b5ea96d3e",
+   "sha256": "cb039946561697b62c61de4392d65cbf45d630ab66279ed099c7de0edc460b67",
    "size": 58913
   },
   "app/customer.py": {
