@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "v8.233.44",
- "notes": "Version bump to match Android 1.6.0 (header layout fix). No other Windows change. Plus v8.213.42 changes.",
+ "version": "v8.243.45",
+ "notes": "Users window is wider so the Permissions button is not cut off and the buttons stay in one row. Window width only. Plus earlier changes.",
  "files": {
   "app/access_control.py": {
    "sha256": "a2d21ffde045f2ea539d8d36887612adbc6afa912f3e8a938da1e4d73754517d",
@@ -20,7 +20,7 @@
    "size": 2503
   },
   "app/core.py": {
-   "sha256": "966fa9102c45502c03fd76a8c42e1f0c2eaeadfb6ce4906a7612f2328a0e75d9",
+   "sha256": "d4352b975555ee52d40896965e557c6a9fab18508f0df4227b203431c771029f",
    "size": 58913
   },
   "app/customer.py": {
@@ -112,7 +112,7 @@
    "size": 24538
   },
   "app/static/boot.js": {
-   "sha256": "2117ceca3e4ceff852f259e658d51cdac06ae6b43d4396fb63d919cfa3a8c16f",
+   "sha256": "13c94af541a06c417f7a439fad1d5adcb1c2c71ccfee251f8bab7421a4cd9ad6",
    "size": 60510
   },
   "app/static/c1.js": {

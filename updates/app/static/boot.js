@@ -453,7 +453,7 @@ function usersModal() {
   const add = el("button", "btn", "Add user"), ch = el("button", "btn", "Change password"),
         del = el("button", "btn danger", "Delete user"), cl = el("button", "btn", "Close");
   row.append(add, ch, del, cl); c.appendChild(row);
-  const { close } = modal(c, "440px");
+  const { close } = modal(c, "680px");
   let sel = null;
   const load = async () => {
     const st = await fetch("/api/state").then(r => r.json());
