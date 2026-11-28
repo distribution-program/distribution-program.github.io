@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "v8.223.43",
- "notes": "Version bump to match Android 1.5.9 (new modern look). No other Windows change. Plus v8.213.42 changes.",
+ "version": "v8.233.44",
+ "notes": "Version bump to match Android 1.6.0 (header layout fix). No other Windows change. Plus v8.213.42 changes.",
  "files": {
   "app/access_control.py": {
    "sha256": "a2d21ffde045f2ea539d8d36887612adbc6afa912f3e8a938da1e4d73754517d",
@@ -20,7 +20,7 @@
    "size": 2503
   },
   "app/core.py": {
-   "sha256": "cb039946561697b62c61de4392d65cbf45d630ab66279ed099c7de0edc460b67",
+   "sha256": "966fa9102c45502c03fd76a8c42e1f0c2eaeadfb6ce4906a7612f2328a0e75d9",
    "size": 58913
   },
   "app/customer.py": {
