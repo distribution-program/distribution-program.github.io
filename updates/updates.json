@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "v8.203.40",
- "notes": "Return reset by admin, Delivered marks cleared automatically, Version change syncs to drivers",
+ "version": "v8.203.41",
+ "notes": "Version is a searchable list (V1 to V10). Tab/Enter order fixed in all forms. Drag columns in Settings. Right-click menu on tables. QR code for the Android app in Settings.",
  "files": {
   "app/access_control.py": {
    "sha256": "a2d21ffde045f2ea539d8d36887612adbc6afa912f3e8a938da1e4d73754517d",
@@ -20,7 +20,7 @@
    "size": 2503
   },
   "app/core.py": {
-   "sha256": "161790afdafe22a186805024609af161916ca1c15b2d740f8e1eec5eba9586aa",
+   "sha256": "03f13a225c5a1570abfba0c54a28c7ba33495ddc9fe234aa77d9c75dd5532dc8",
    "size": 58913
   },
   "app/customer.py": {
@@ -112,16 +112,16 @@
    "size": 24538
   },
   "app/static/boot.js": {
-   "sha256": "8a6e8ab0bb251be93c04694336eaab45b3c096af9e745817a60e125c2b7d276f",
-   "size": 55246
+   "sha256": "be8b0105ef2503d8cfb9c5881940ab73b206ff7da679c7a917ceb7ee4d269b4d",
+   "size": 57346
   },
   "app/static/c1.js": {
-   "sha256": "26a745cb8ba39b70d239db981029f9afbb15bf5007f28bd7487c4868f374451a",
-   "size": 11449
+   "sha256": "31f06c79970f1c9a7cdd3b7cf657db70d367cfe5d32a198ff13014d9cb91dc0f",
+   "size": 13909
   },
   "app/static/c2.js": {
-   "sha256": "13c637d32f226c8eedb7e20f77e6dec3298c8cae21dc0f0ce7afefc5e495710c",
-   "size": 11564
+   "sha256": "0e73f0113d3243b20154b00a0b15c4bffb33ee7108ed4f6cdac434389c88c3e1",
+   "size": 12423
   },
   "app/static/delivery.js": {
    "sha256": "d8f10becfd7de88058a194f482ccfc8c5590ad5c735b18c079fd85973e28e078",
@@ -180,12 +180,12 @@
    "size": 3257
   },
   "app/static/v1.js": {
-   "sha256": "f5f3805383a59987e0f2a68444b95c8b614f6dd060d970ece9b73e7d2fc14db1",
-   "size": 24012
+   "sha256": "875915676158925c018b1f484d303fe291f945501cf3f28be23015b37ce5878c",
+   "size": 24005
   },
   "app/static/v2.js": {
-   "sha256": "c233b95233eb9572402e78f42b0089b7971aa7c46efe506c3e5f4163a67a778e",
-   "size": 34174
+   "sha256": "12a698fc50deac1fca84f39d2b8985d798b0d55e7aee4e9ce2f0c8116f69996f",
+   "size": 34092
   },
   "app/static/v54.js": {
    "sha256": "ffab8c503410b6f023e35ccb7635e346090e977cebbb205231cad12c89f71ac3",

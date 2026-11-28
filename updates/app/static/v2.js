@@ -40,7 +40,7 @@ function dispatchControls(container,rec,onInput){
  label.append(check,el("span","slab","Prepare dispatch now"));wrap.appendChild(label);
  const panel=el("div","mgrid hidden");panel.style.marginTop="12px";const widgets={};
  for(const name of DISPATCH_FIELDS){const f=el("div","fld");f.appendChild(el("label",null,name));let w;
-  if(name==="Version"){const input=el("select","in");for(const v of [""].concat(S.lists.version||[])){const o=el("option",null,v);o.value=v;input.appendChild(o);}w={input,val:()=>input.value};}
+  if(name==="Version"){w=autoCombo({version:true,autoNearest:true,getvals:()=>S.lists.version||[]});}
   else if(name==="Line"){const input=el("select","in");for(const v of ["","1","2","3","4","5"]){const o=el("option",null,v);o.value=v;input.appendChild(o);}w={input,val:()=>input.value};}
   else if(S.listFields[name])w=autoCombo({getvals:()=>listFor(name)});
   else {const input=el("input","in");w={input,val:()=>input.value};}
@@ -67,8 +67,8 @@ function initNew() {
     if (c === "Invoice Status") {
       w = autoCombo({ getvals: () => S.statuses, readonlyList: true });
     } else if (S.listFields[c]) {
-      w = autoCombo({ autoNearest:c==="Customer Name",getvals: () => listFor(c, NEWF["Customer Name"] ? NEWF["Customer Name"].val() : ""),
-                      fullList: c === "Customer Name", readonlyList: c === "Version" });
+      w = autoCombo({ autoNearest:c==="Customer Name"||c==="Version",getvals: () => listFor(c, NEWF["Customer Name"] ? NEWF["Customer Name"].val() : ""),
+                      fullList: c === "Customer Name", version: c === "Version" });
     } else {
       const inp = el("input", "in");
       w = { input: inp, val() { return this.input.value; }, set(v) { this.input.value = v; } };

@@ -78,7 +78,7 @@ class Grid {
 
   bindEvents(t) {
     t.addEventListener("mousedown", e => {
-      if(this.editing)return;
+      if(this.editing&&(e.button!==2||e.target.closest("input,textarea,select")))return;   // right-click inside the open editor keeps the native menu (copy/paste of selected text)
       const td = e.target.closest("td"); if (!td) return;
       const tr = td.parentElement, uid = tr.dataset.uid;
       const r = this.idxOf(uid);
@@ -101,7 +101,8 @@ class Grid {
     this.root.tabIndex = 0;
     if (!this.keysBound) {
       this.root.addEventListener("keydown", e => this.onKey(e));
-      this.root.addEventListener("contextmenu", e => e.preventDefault());
+      this.root.dataset.grid = "1";
+      this.root.addEventListener("contextmenu", e => { if (e.target.closest("input,textarea,select,[contenteditable]")) return; e.preventDefault(); });
       this.keysBound = true;
     }
   }
@@ -161,7 +162,7 @@ class Grid {
 
   copyCell() {
     if (!this.cell) return;
-    navigator.clipboard.writeText(this.curVal()).catch(() => {});
+    ctxCopy(this.curVal());
   }
 
   pasteCell() {
@@ -192,7 +193,7 @@ class Grid {
       ed = autoCombo({ getvals: () => this.statusList, readonlyList: true, value: old });
       getv = () => ed.val();
     } else if (this.listFor && this.listFor(col, uid)) {
-      ed = autoCombo({ getvals: () => this.listFor(col, uid), value: old, readonlyList: col === "Version" });
+      ed = autoCombo({ getvals: () => this.listFor(col, uid), value: old, version: col === "Version", autoNearest: col === "Version" });
       getv = () => ed.val();
     } else {
       ed = el("input", "cell-editor"); ed.value = old;
@@ -255,10 +256,16 @@ class Grid {
     this.cell = { r, c };
     if (!this.sel.has(uid)) { this.sel = new Set([uid]); this.anchor = r; }
     this.refreshSel();
-    const items = [
+    const picked = String((window.getSelection && window.getSelection().toString()) || "").trim();
+    const items = [];
+    if (picked && picked !== this.curVal().trim()) items.push({ label: "Copy selected text", fn: () => ctxCopy(picked) });
+    items.push(
       { label: "Copy cell", fn: () => this.copyCell() },
+      { label: "Copy row", fn: () => ctxCopy(this.rows[r].v.map(x => String(x == null ? "" : x)).join("\t")) },
+      { label: "Copy column values (all rows)", fn: () => ctxCopy(this.rows.map(x => String(x.v[c] == null ? "" : x.v[c])).join("\n")) },
       { label: "Paste into cell", fn: () => this.pasteCell() },
-    ];
+      { label: "Select all rows", fn: () => { this.rows.forEach(x => this.sel.add(x.uid)); this.refreshSel(); } },
+    );
     if (this.extra && this.extra.length) { items.push("-"); items.push(...this.extra); }
     ctxMenu(e.clientX, e.clientY, items);
   }

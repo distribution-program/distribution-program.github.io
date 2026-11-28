@@ -212,7 +212,7 @@ function editAllFields() {
   const inputs = {}, original = {};
   for (const name of EDIT_COLS) {
     const field = el("div", "fld"); field.appendChild(el("label", null, name));
-    const combo = name !== "Invoice Status" && S.listFields[name] ? autoCombo({autoNearest:name==="Customer Name",readonlyList:name==="Version",getvals:()=>listFor(name,inputs["Customer Name"]?.value||record.v[S.cols.indexOf("Customer Name")])}) : null;
+    const combo = name !== "Invoice Status" && S.listFields[name] ? autoCombo({autoNearest:name==="Customer Name"||name==="Version",version:name==="Version",getvals:()=>listFor(name,inputs["Customer Name"]?.value||record.v[S.cols.indexOf("Customer Name")])}) : null;
     const input = combo ? combo.input : el(name === "Invoice Status" ? "select" : "input", "in"); input.dataset.field = name;
     const value = record.v[S.cols.indexOf(name)] || "";
     if (name === "Invoice Status") {
@@ -298,7 +298,7 @@ function bulkEdit() {
     f.appendChild(el("label", null, col));
     let w;
     if (col === "Invoice Status") w = autoCombo({ getvals: () => [""].concat(S.statuses), readonlyList: false });
-    else if (listFor(col)) w = autoCombo({ readonlyList: col === "Version", getvals: () => listFor(col) });
+    else if (listFor(col)) w = autoCombo({ version: col === "Version", autoNearest: col === "Version", getvals: () => listFor(col) });
     else w = { input: el("input", "in"), val() { return this.input.value; } };
     f.appendChild(w.isAc ? w.input.parentElement : w.input);
     ws[col] = w;
@@ -347,7 +347,7 @@ async function districtReminder(ids) {
         form.appendChild(el("p","hint","Enter the dispatch details for this invoice. Nothing is saved until you confirm."));
         const grid=el("div","mgrid"),inputs={};form.appendChild(grid);
         for(const [field,label]of [["Car No","Vehicle (Car No)"],["Driver name","Driver name"],["Line","Line"],["Version","Version (V1 to V10)"],["Distributed Date","Distributed Date (DD/MM/YYYY)"]]){
-          const f=el("div","fld"),i=field==="Version"?el("select","in"):el("input","in");if(field==="Version"){for(const v of [""].concat(S.lists.version||[])){const o=el("option",null,v);o.value=v;i.appendChild(o);}}i.dataset.districtField=field;i.placeholder=label;f.append(el("label",null,label),i);grid.appendChild(f);inputs[field]=i;
+          const f=el("div","fld"),vc=field==="Version"?autoCombo({version:true,autoNearest:true,getvals:()=>S.lists.version||[]}):null,i=vc?vc.input:el("input","in");i.dataset.districtField=field;i.placeholder=label;f.append(el("label",null,label),vc||i);grid.appendChild(f);inputs[field]=i;
         }
         const actions=el("div","mrow"),cancel=el("button","btn","Cancel"),confirm=el("button","btn accent","Confirm Add");actions.append(cancel,confirm);form.appendChild(actions);
         const prompt=modal(form,"650px");prompt.ov.dataset.dismiss="no";cancel.onclick=prompt.close;

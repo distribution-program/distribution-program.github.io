@@ -116,8 +116,9 @@ function ctxMenu(x, y, items) {
   document.body.appendChild(m);
   m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + "px";
   m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + "px";
-  const kill = e => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("mousedown", kill); } };
-  document.addEventListener("mousedown", kill);
+  const kill = e => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("mousedown", kill); document.removeEventListener("keydown", esc, true); } };
+  const esc = e => { if (e.key === "Escape") { m.remove(); document.removeEventListener("mousedown", kill); document.removeEventListener("keydown", esc, true); } };
+  setTimeout(() => { if (m.isConnected) { document.addEventListener("mousedown", kill); document.addEventListener("keydown", esc, true); } }, 0);   // not in the same event: the right-click that opened the menu must not close it
 }
 
 /* ---------------- autocomplete (port of AutoCombo) ---------------- */
@@ -137,9 +138,10 @@ function autoCombo(opts) {
   clear.onmousedown=e=>{e.preventDefault();clearValue();};
   let pop = null, items = [], sel = -1;
   const vals = () => (opts.getvals() || []).map(String);
-  const key = v => String(v).replace(/[\u200e\u200f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+  const key = v => { const s = String(v).replace(/[\u200e\u200f]/g, "").trim().replace(/\s+/g, " ").toLowerCase(); return opts.version ? s.replace(/^v(?=\d)/, "") : s; };
   const matches = () => {
     const t = key(inp.value);
+    if (opts.version && String(inp.value).trim().toLowerCase() === "v") return vals();
     if (!t) return [];
     return vals().filter(v => key(v).includes(t)).sort((a,b) =>
       (key(a).startsWith(t) ? 0 : 1) - (key(b).startsWith(t) ? 0 : 1) || key(a).indexOf(t)-key(b).indexOf(t));
@@ -182,7 +184,7 @@ function autoCombo(opts) {
   }
   arrow.onmousedown=e=>{e.preventDefault(); if(pop){close();return;} inp.focus();open(fullValues());};
   inp.addEventListener("input",()=>{if(!inp.readOnly&&!choosing){const m=matches();m.length?open(m,true):close();
-    if(opts.autoNearest&&key(inp.value).length>=2){const t=key(inp.value);autoTyped=inp.value;const score=v=>{const k=key(v);return k===t?0:k.startsWith(t)?1:2;};const best=m.filter(v=>score(v)===Math.min(...m.map(score)));if(best.length===1){choose(best[0],true);}}}});
+    if(opts.autoNearest&&key(inp.value).length>=(opts.version?1:2)){const t=key(inp.value);autoTyped=inp.value;const score=v=>{const k=key(v);return k===t?0:k.startsWith(t)?1:2;};const best=m.filter(v=>score(v)===Math.min(...m.map(score)));if(best.length===1){choose(best[0],true);}}}});
   inp.addEventListener("focus",()=>{if(opts.readonlyList)open(vals());});
   inp.addEventListener("click",()=>{if(opts.readonlyList)open(vals());});
   inp.addEventListener("keydown",e=>{
@@ -194,7 +196,7 @@ function autoCombo(opts) {
       mark(); pop.children[sel].scrollIntoView({block:"nearest"}); e.preventDefault();
     }else if(e.key==="Enter"){
       if(autoPicked){autoPicked=false;e.preventDefault();e.stopPropagation();focusNextField(inp);return;}
-      if(pop&&items.length){choose(items[Math.max(0,sel)]);e.preventDefault();e.stopPropagation();}
+      if(pop&&items.length){choose(items[Math.max(0,sel)]);e.preventDefault();e.stopPropagation();}else if(inp.closest(".modal")&&!e.defaultPrevented){e.preventDefault();e.stopPropagation();focusNextField(inp);}
     }else if(e.key==="Tab"){autoPicked=false;if(pop&&items.length)choose(items[Math.max(0,sel)]);}
     else if(e.key==="Escape")close();
   });
@@ -205,6 +207,34 @@ function autoCombo(opts) {
 
 async function returnHome(){for(const ov of [...document.querySelectorAll("#modal-root > .overlay")].reverse()){if(ov._homeExit&&!(await ov._homeExit()))return;}document.querySelectorAll(".ctx").forEach(n=>n.remove());go("home");}
 
-function focusNextField(input){const scope=input.closest(".modal")||input.closest("section")||document;const fields=[...scope.querySelectorAll("input,select,textarea,button.btn")].filter(n=>!n.disabled&&!n.readOnly&&n.tabIndex!==-1&&n.getClientRects().length);const next=fields[fields.indexOf(input)+1];if(next)setTimeout(()=>next.focus(),0);}
-document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.defaultPrevented||e.target.tagName!=="INPUT"||e.target.closest(".ac")||e.target.classList.contains("cell-editor"))return;if(e.target.closest(".modal")&&e.target.dataset.classificationStatus)return;e.preventDefault();focusNextField(e.target);});
+function focusNextField(input){const scope=input.closest(".modal")||input.closest("section")||document;const fields=[...scope.querySelectorAll("input,select,textarea,button.btn")].filter(n=>!n.disabled&&(!n.readOnly||n.closest(".ac"))&&n.tabIndex!==-1&&n.getClientRects().length);const next=fields[fields.indexOf(input)+1];if(next)setTimeout(()=>next.focus(),0);}
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.defaultPrevented||(e.target.tagName!=="INPUT"&&!(e.target.tagName==="SELECT"&&e.target.closest(".modal")))||e.target.closest(".ac")||e.target.classList.contains("cell-editor"))return;if(e.target.closest(".modal")&&e.target.dataset.classificationStatus)return;e.preventDefault();focusNextField(e.target);});
 document.addEventListener("change",e=>{if(e.target.tagName==="SELECT")focusNextField(e.target);});
+
+
+/* ---------------- light right-click menu for every table ---------------- */
+function ctxCopy(text){
+  const t = String(text == null ? "" : text);
+  const fb = () => { const a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e) {} a.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(fb); else fb();
+}
+document.addEventListener("contextmenu", e => {
+  const t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest("input,textarea,select,[contenteditable],.ctx,[data-grid]")) return;
+  const td = t.closest("td,th"); if (!td) return;
+  const table = td.closest("table"); if (!table) return;
+  e.preventDefault();
+  const tr = td.parentElement, ci = td.cellIndex;
+  const picked = String((window.getSelection && window.getSelection().toString()) || "").trim();
+  const cellText = c => String(c.innerText || c.textContent || "").trim();
+  const items = [];
+  if (picked && picked !== cellText(td)) items.push({ label: "Copy selected text", fn: () => ctxCopy(picked) });
+  items.push(
+    { label: "Copy cell", fn: () => ctxCopy(cellText(td)) },
+    { label: "Copy row", fn: () => ctxCopy([...tr.cells].map(cellText).join("\t")) },
+    { label: "Copy column values", fn: () => ctxCopy([...table.rows].filter(r => r.parentElement.tagName !== "THEAD").map(r => r.cells[ci] ? cellText(r.cells[ci]) : "").join("\n")) },
+    { label: "Copy table", fn: () => ctxCopy([...table.rows].map(r => [...r.cells].map(cellText).join("\t")).join("\n")) },
+  );
+  ctxMenu(e.clientX, e.clientY, items);
+});

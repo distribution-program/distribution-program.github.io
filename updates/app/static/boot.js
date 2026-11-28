@@ -532,7 +532,8 @@ function columnsPicker(showOrder, order) {
   [bAll, bNone, bDef, cnt].forEach(x => bar.appendChild(x));
   c.appendChild(bar);
   const grid = el("div"); grid.style.cssText = "display:flex;flex-direction:column;gap:2px;max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px";
-  c.appendChild(el("div", "hint", T("Use the arrows to move a column. The order is saved on this PC and used in every table.")));
+  c.appendChild(el("div", "hint", T("Drag a column with the mouse, or use the arrows. The order is saved on this PC and used in every table.")));
+  let dragFrom = -1;
   const paint = () => {
     grid.innerHTML = ""; boxes.length = 0;
     showOrder.forEach((name, i) => {
@@ -543,7 +544,14 @@ function columnsPicker(showOrder, order) {
       const nm = el("span", null, (i + 1) + ".  " + T(name)); nm.style.flex = "1";
       const mv = (d, txt) => { const bt = el("button", "btn", txt); bt.style.cssText = "padding:1px 10px;min-width:34px"; bt.disabled = i + d < 0 || i + d >= showOrder.length;
         bt.onclick = () => { const x = showOrder[i]; showOrder[i] = showOrder[i + d]; showOrder[i + d] = x; paint(); }; return bt; };
-      lab.append(cb, nm, mv(-1, "\u2191"), mv(1, "\u2193")); grid.appendChild(lab);
+      const grip = el("span", null, "\u2807"); grip.title = T("Drag to move"); grip.style.cssText = "cursor:grab;font-size:18px;color:var(--accent);padding:0 4px;user-select:none";
+      lab.draggable = true; lab.dataset.colIndex = String(i); lab.style.cursor = "grab";
+      lab.addEventListener("dragstart", ev => { dragFrom = i; ev.dataTransfer.effectAllowed = "move"; try { ev.dataTransfer.setData("text/plain", name); } catch (x) {} lab.style.opacity = "0.5"; });
+      lab.addEventListener("dragend", () => { dragFrom = -1; lab.style.opacity = ""; [...grid.children].forEach(n => n.style.background = ""); });
+      lab.addEventListener("dragover", ev => { if (dragFrom < 0) return; ev.preventDefault(); ev.dataTransfer.dropEffect = "move"; lab.style.background = "var(--hover)"; });
+      lab.addEventListener("dragleave", () => { lab.style.background = ""; });
+      lab.addEventListener("drop", ev => { ev.preventDefault(); lab.style.background = ""; if (dragFrom < 0 || dragFrom === i) return; const [it] = showOrder.splice(dragFrom, 1); showOrder.splice(i, 0, it); dragFrom = -1; paint(); });
+      lab.append(grip, cb, nm, mv(-1, "\u2191"), mv(1, "\u2193")); grid.appendChild(lab);
     });
   };
   paint();
@@ -672,6 +680,12 @@ function settingsModal() {
     
     ["Import lists", () => { close(); listsModal(); }]]);
   if (S.isAdmin && (!S.trialLimit || S.customerMode)) sec("Administration", [["Manage users", () => { close(); usersModal(); }]]);
+  { const aq = el("div"); aq.id = "androidQrBox"; aq.style.cssText = "display:flex;gap:14px;align-items:center;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:8px";
+    const qb = el("div"); qb.id = "androidQrImg"; qb.style.cssText = "background:#fff;padding:4px;border-radius:6px;width:130px;height:130px;flex:none";
+    const AURL = "https://distribution-program.github.io/dp-3abe6275df3f/Distribution-Android.apk";
+    try { const q = window.qrcode(0, "M"); q.addData(AURL); q.make(); qb.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); const sv = qb.querySelector("svg"); if (sv) { sv.style.width = "100%"; sv.style.height = "100%"; } } catch (e) { qb.textContent = ""; }
+    const tx = el("div", "hint"); tx.style.userSelect = "text"; tx.textContent = T("Android app") + ": " + T("scan this code with the phone to download or update the app.") + "\n" + AURL;
+    aq.append(qb, tx); c.appendChild(aq); }
   sec("About", [["About Distribution Program", () => msgBox("About",
     `${$("#foot-left").textContent}\n${$("#foot-right").textContent}`)]]);
   const row = el("div", "mrow");
